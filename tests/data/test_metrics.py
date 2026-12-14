@@ -170,6 +170,21 @@ def test_calculate_max_drawdown(testdatadir):
         calculate_underwater(DataFrame())
 
 
+def test_calculate_max_drawdown_last_trade_sets_new_high():
+    dates = to_datetime(["2025-01-01", "2025-01-02", "2025-01-03"], utc=True)
+    trades = DataFrame({"close_date": dates, "profit_abs": [10.0, -5.0, 15.0]})
+
+    drawdown = calculate_max_drawdown(trades, starting_balance=100.0)
+
+    assert drawdown.current_high_date == dates[2]
+    assert drawdown.current_high_value == 20.0
+    assert drawdown.current_drawdown_abs == 0.0
+    # The historical drawdown still starts at the earlier peak.
+    assert drawdown.high_date == dates[0]
+    assert drawdown.low_date == dates[1]
+    assert drawdown.drawdown_abs == 5.0
+
+
 def test_calculate_max_drawdown_from_balance():
     balance_history = DataFrame(
         {
